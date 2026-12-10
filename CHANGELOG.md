@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-10
+
+- Target `Goo` 0.33.1 and multi-target `net10.0` and `net11.0` with Central Package Management and `Gsharp.NET.Sdk` 0.6.23.
+- Breaking: `Timeline` now takes a cell-owned `Anim<double>` clock (`new Timeline(Animate(0.0))`) matching `Goo` 0.33's protected `Cell.Animate` contract, renames `Running` to `IsRunning`, removes `Play(Window)`, and uses `Anim.Snap(0.0)`.
+- Add `Playback.Loop` and `Playback.LoopPingPong` with `Simulation.IsInfinite = true`.
+- Add `TimeSpan` overloads across `MotionSpec`, `Cubic`, `Keyframes`, `Delay`, `Stagger`, and `Timeline`, plus `MotionSpec.Duration`, `MotionSpec.ApplyTo`, public `Anim.To(target, spec)` extension, and implicit `MotionSpec` to simulation factory conversion.
+- Expose static CLR utility classes (`Spring`, `Cubic`, `Keyframes`, `Delay`, `Playback`, `Stagger`), default spring tolerances, `IReadOnlyList<Anim<T>>` stagger inputs, and delegate `Delay.By` to `Goo.Motion.Delay`.
+- Fix zero-duration guards in `CubicSimulation`, `KeyframeSimulation`, and `PlaybackSimulation` and floating-point end-time rounding in `PlaybackSimulation`.
+- Add xUnit test suites for G#, C#, F#, and Visual Basic and update both samples to `Goo` 0.33.1 and `Goo.Widgets` 0.24.0.
 
 ## 0.4.1 - 2026-10-24
 

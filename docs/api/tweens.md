@@ -1,19 +1,10 @@
 # Tweens API
 
-Generated from `Goo.Animations.xml`. Source declarations supply type ownership and XML-emitter omissions.
-
 ## `Cubic`
 
-Source:
+Source: [`Cubic.gs`](../../src/Goo.Animations/Tweens/Cubic.gs)
 
-- [`Cubic.gs`](../../src/Goo.Animations/Tweens/Cubic.gs)
+Static factory for exact-duration Hermite cubic tweens that preserve initial velocity and end at rest:
 
-Creates exact-duration cubic simulation factories.
-
-### `Tween(float64)`
-
-Creates a cubic tween that preserves initial velocity and ends at rest.
-
-- `durationMs`: duration in milliseconds, including zero
-
-Returns: a reusable exact-duration motion specification
+- `Tween(double durationMs) -> MotionSpec`
+- `Tween(TimeSpan duration) -> MotionSpec`

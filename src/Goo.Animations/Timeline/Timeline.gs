@@ -17,19 +17,19 @@ public sealed class Timeline {
     private var dispatchingAction bool
     private var finishLoop bool
 
-    /// Gets whether the timeline is running.
-    public prop Running bool {
-        get -> !clock.IsDisposed && running && (clock.Running || dispatchingAction)
+    /// Gets whether the timeline is currently running.
+    public prop IsRunning bool {
+        get -> !clock.IsDisposed && running && (clock.IsRunning || dispatchingAction)
     }
 
-    /// Creates a timeline owned by a cell.
-    /// @param owner cell that owns the timeline clock
-    public init(owner Cell) {
-        if owner == nil {
-            throw ArgumentNullException("owner")
+    /// Creates a timeline driven by a cell-owned animation clock (pass `Animate(0.0)` from your Cell).
+    /// @param clock cell-owned animation driving step timing
+    public init(clock Anim[float64]) {
+        if clock == nil {
+            throw ArgumentNullException("clock")
         }
 
-        clock = owner.Animate(0.0, (value float64) -> { })
+        this.clock = clock
         clock.Completed += completed
         steps = List[TimelineStep]()
     }
@@ -47,6 +47,12 @@ public sealed class Timeline {
         return this
     }
 
+    /// Appends a timed action.
+    /// @param duration step duration, including zero
+    /// @param action action run at the start of the step
+    /// @returns this timeline
+    public func Run(duration TimeSpan, action Action) Timeline -> Run(duration.TotalMilliseconds, action)
+
     /// Appends a timed pause.
     /// @param durationMs pause duration in milliseconds, including zero
     /// @returns this timeline
@@ -54,6 +60,11 @@ public sealed class Timeline {
         add(durationMs, nil)
         return this
     }
+
+    /// Appends a timed pause.
+    /// @param duration pause duration, including zero
+    /// @returns this timeline
+    public func Hold(duration TimeSpan) Timeline -> Hold(duration.TotalMilliseconds)
 
     /// Repeats the sequence until stopped. Reduced or disabled motion finishes the current iteration, then stops.
     /// @returns this timeline
@@ -71,7 +82,7 @@ public sealed class Timeline {
             throw InvalidOperationException("A timeline requires at least one step.")
         }
 
-        clock.Set(0.0)
+        clock.Snap(0.0)
         index = 0
         finishLoop = false
         running = true
@@ -79,21 +90,12 @@ public sealed class Timeline {
         advance(revision)
     }
 
-    /// Starts or restarts the sequence. Retained for source compatibility.
-    /// @param window ignored; the cell-owned motion clock schedules handoffs
-    public func Play(window Window) {
-        if window == nil {
-            throw ArgumentNullException("window")
-        }
-        Play()
-    }
-
     /// Stops the sequence.
     public func Stop() {
         running = false
         finishLoop = false
         revision++
-        clock.Set(0.0)
+        clock.Snap(0.0)
     }
 
     private func add(durationMs float64, action Action?) {
@@ -107,7 +109,7 @@ public sealed class Timeline {
     }
 
     private func ensureStopped() {
-        if Running {
+        if IsRunning {
             throw InvalidOperationException("A running timeline cannot be changed.")
         }
     }
@@ -161,7 +163,7 @@ public sealed class Timeline {
                 running = false
                 finishLoop = false
                 revision++
-                clock.Set(0.0)
+                clock.Snap(0.0)
                 throw error
             } finally {
                 dispatchingAction = false
@@ -174,7 +176,7 @@ public sealed class Timeline {
             return
         }
 
-        clock.Set(0.0)
+        clock.Snap(0.0)
         clock.To(1.0, Motion.Tween(step.DurationMs, Easing.Linear))
     }
 }

@@ -3,7 +3,7 @@ package Goo.Animations
 import Goo
 import System
 
-internal class PlaybackSimulation : Simulation {
+internal sealed class PlaybackSimulation : Simulation {
     private let start float64
     private let target float64
     private let cycleDuration float64
@@ -16,6 +16,7 @@ internal class PlaybackSimulation : Simulation {
         start float64,
         target float64,
         cycleDuration float64,
+        totalDuration float64,
         legs int32,
         pingPong bool,
         simulation Simulation
@@ -27,10 +28,10 @@ internal class PlaybackSimulation : Simulation {
         this.start = start
         this.target = target
         this.cycleDuration = cycleDuration
+        this.totalDuration = totalDuration
         this.legs = legs
         this.pingPong = pingPong
         this.simulation = simulation
-        totalDuration = cycleDuration * float64(legs)
     }
 
     private func legIndex(elapsed float64) int32 {
@@ -51,7 +52,7 @@ internal class PlaybackSimulation : Simulation {
         if elapsed < 0.0 {
             return start
         }
-        if Done(elapsed) {
+        if cycleDuration <= 0.0 || Done(elapsed) {
             return target
         }
 
@@ -66,7 +67,7 @@ internal class PlaybackSimulation : Simulation {
     }
 
     public override func Velocity(elapsed float64) float64 {
-        if elapsed < 0.0 || Done(elapsed) {
+        if cycleDuration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
             return 0.0
         }
 
@@ -81,4 +82,64 @@ internal class PlaybackSimulation : Simulation {
     }
 
     public override func Done(elapsed float64) bool -> elapsed >= totalDuration
+}
+
+internal sealed class InfinitePlaybackSimulation : Simulation {
+    private let start float64
+    private let cycleDuration float64
+    private let pingPong bool
+    private let simulation Simulation
+
+    internal init(start float64, cycleDuration float64, pingPong bool, simulation Simulation) {
+        if simulation == nil {
+            throw InvalidOperationException("motion specification returned nil")
+        }
+
+        this.start = start
+        this.cycleDuration = cycleDuration
+        this.pingPong = pingPong
+        this.simulation = simulation
+    }
+
+    public override prop IsInfinite bool {
+        get -> true
+    }
+
+    public override func Position(elapsed float64) float64 {
+        if elapsed < 0.0 {
+            return start
+        }
+
+        if !pingPong {
+            return simulation.Position(elapsed % cycleDuration)
+        }
+
+        let period = cycleDuration * 2.0
+        let phase = elapsed % period
+        if phase >= cycleDuration {
+            return simulation.Position(period - phase)
+        }
+
+        return simulation.Position(phase)
+    }
+
+    public override func Velocity(elapsed float64) float64 {
+        if elapsed < 0.0 {
+            return 0.0
+        }
+
+        if !pingPong {
+            return simulation.Velocity(elapsed % cycleDuration)
+        }
+
+        let period = cycleDuration * 2.0
+        let phase = elapsed % period
+        if phase >= cycleDuration {
+            return -simulation.Velocity(period - phase)
+        }
+
+        return simulation.Velocity(phase)
+    }
+
+    public override func Done(elapsed float64) bool -> false
 }

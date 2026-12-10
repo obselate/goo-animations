@@ -1,7 +1,8 @@
+package Goo.Animations.Widgets
+
 import Goo
 import Goo.Animations
-import Goo.Widgets.Actions
-import Goo.Widgets.Feedback
+import Goo.Widgets
 
 class KeyframeDemo : Cell {
     private let shakeOffset Anim[float64]
@@ -9,17 +10,16 @@ class KeyframeDemo : Cell {
 
     init() {
         shakeOffset = Animate(0.0)
-
         shake = Keyframes.Offsets(
             450.0,
             []TimedOffset{
-                TimedOffset{Time: 0.0, Offset: 0.0},
-                TimedOffset{Time: 0.15, Offset: -12.0},
-                TimedOffset{Time: 0.3, Offset: 10.0},
-                TimedOffset{Time: 0.45, Offset: -8.0},
-                TimedOffset{Time: 0.6, Offset: 6.0},
-                TimedOffset{Time: 0.75, Offset: -3.0},
-                TimedOffset{Time: 1.0, Offset: 0.0},
+                TimedOffset(0.0, 0.0),
+                TimedOffset(0.15, -12.0),
+                TimedOffset(0.3, 10.0),
+                TimedOffset(0.45, -8.0),
+                TimedOffset(0.6, 6.0),
+                TimedOffset(0.75, -3.0),
+                TimedOffset(1.0, 0.0),
             },
             Easing.EaseInOut
         )
@@ -29,19 +29,14 @@ class KeyframeDemo : Cell {
         shakeOffset.To(0.0, shake)
     }
 
-    override func Build() Blob -> Container{
-        Gap: 24,
+    protected override func Build() Blob -> Column{
+        Gap: 12,
         AlignItems: AlignItems.Center,
         Container{
             Width: 360,
-            FlexDirection: FlexDirection.Column,
-            Banner{
-                Content: "Invalid value. Check the highlighted field.",
-                Tone: Goo.Widgets.Tone.Danger,
-                TransitionMs: 0.0,
-                Transform: PanelTransform{TranslateX: shakeOffset.Value},
-            }.Build(),
+            Transform: Transform{TranslateX: shakeOffset.Value},
+            Banner{Content: "Invalid value. Check the highlighted field.", Tone: Tone.Danger,},
         },
-        ActionButton{Content: "Show invalid action", OnClick: () -> shakeBanner(),}.Build(),
+        ActionButton{Content: "Show invalid action", OnClick: () -> shakeBanner()},
     }
 }

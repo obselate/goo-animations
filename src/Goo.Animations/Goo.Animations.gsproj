@@ -1,38 +1,42 @@
-<Project Sdk="Gsharp.NET.Sdk/0.4.1150">
+<Project Sdk="Gsharp.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <LanguageTargets Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' != ''">$(MSBuildToolsPath)/Microsoft.Common.CrossTargeting.targets</LanguageTargets>
     <RootNamespace>Goo.Animations</RootNamespace>
     <AssemblyName>Goo.Animations</AssemblyName>
-    <Version>0.4.1</Version>
     <PackageId>Goo.Animations</PackageId>
+    <Version>$(GooAnimationsVersion)</Version>
     <Title>Goo Animations</Title>
     <Authors>obselate</Authors>
-    <Description>Reusable animation factories and patterns for Goo Motion.</Description>
+    <Description>Closed-form springs, keyframes, cubic velocity tweens, playback loops, stagger, and timelines for Goo across .NET languages.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/obselate/goo-animations</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/obselate/goo-animations</PackageProjectUrl>
-    <PackageTags>goo;gsharp;animation;motion;desktop;ui</PackageTags>
+    <PackageTags>goo;dotnet;csharp;fsharp;gsharp;vb;powershell;animation;motion;springs;keyframes;ui;gui</PackageTags>
+    <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DebugType>embedded</DebugType>
     <IncludeSymbols>false</IncludeSymbols>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeAnimationDocumentation</TargetsForTfmSpecificBuildOutput>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Goo" Version="0.9.0" />
+    <PackageReference Include="Goo" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../CHANGELOG.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <Target Name="PopulateAnimationDocumentation" AfterTargets="CoreCompile" Condition="'$(DocumentationFile)' != ''">
+  <Target Name="RegisterAnimationDocumentation" AfterTargets="CoreCompile" Condition="'$(DocumentationFile)' != ''">
     <ItemGroup>
       <DocFileItem Include="$(DocumentationFile)" />
       <FinalDocFile Include="$(OutDir)$([System.IO.Path]::GetFileName('$(DocumentationFile)'))" />
     </ItemGroup>
   </Target>
-  <Target Name="IncludeAnimationDocumentation">
+  <Target Name="IncludeAnimationDocumentation" DependsOnTargets="BuildOnlySettings;ResolveReferences">
     <ItemGroup>
-      <BuildOutputInPackage Include="$(TargetDir)Goo.Animations.xml">
+      <BuildOutputInPackage Include="$(TargetDir)Goo.Animations.xml" Condition="Exists('$(TargetDir)Goo.Animations.xml')">
         <TargetPath>Goo.Animations.xml</TargetPath>
         <FinalOutputPath>$(TargetDir)Goo.Animations.xml</FinalOutputPath>
       </BuildOutputInPackage>

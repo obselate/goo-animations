@@ -1,71 +1,21 @@
 # Timeline API
 
-Generated from `Goo.Animations.xml`. Source declarations supply type ownership and XML-emitter omissions.
-
 ## `Timeline`
 
-Source:
+Source: [`Timeline.gs`](../../src/Goo.Animations/Timeline/Timeline.gs)
 
-- [`Timeline.gs`](../../src/Goo.Animations/Timeline/Timeline.gs)
+Runs a sequence of timed actions on a cell-owned motion clock (`Anim<double>`). Pass `Animate(0.0)` from your `Cell`.
 
-Runs a sequence of timed actions on a cell-owned motion clock.
-
-```gs
-let timeline = Timeline(owner)
-timeline.Run(200.0, reveal)
-timeline.Hold(100.0)
-timeline.Run(200.0, settle)
-timeline.Play()
+```csharp
+var timeline = new Timeline(Animate(0.0));
+timeline.Run(200, Reveal).Hold(100).Run(200, Settle).Play();
 ```
 
-The timeline needs no `Window` argument. Disposing `owner` stops it: `Running` becomes false and later calls to `Play` throw `ObjectDisposedException`. Reduced motion or `Motion.TimeScale <= 0` completes each step immediately. Finite sequences still run every step in order; a loop completes its current pass, then stops.
+Disposing the owning cell stops the timeline: `IsRunning` becomes false and later calls to `Play` throw `ObjectDisposedException`. Under reduced motion or `Motion.TimeScale <= 0`, finite timelines still run every step in order and looping timelines finish their current pass and stop.
 
-`Run` accepts arbitrary actions and calls each at the start of its step. Those
-effects cannot be reconstructed from elapsed time, so this action timeline
-does not support seeking. Use pure `Simulation.Position` and `Velocity` samples
-for frame-exact rendering.
-
-### `new(Cell)`
-
-Creates a timeline owned by a cell.
-
-- `owner`: cell that owns the timeline clock
-
-### `Hold(float64)`
-
-Appends a timed pause.
-
-- `durationMs`: pause duration in milliseconds, including zero
-
-Returns: this timeline
-
-### `Loop`
-
-Repeats the sequence until stopped. When reduced motion is active or `Motion.TimeScale <= 0`, the current iteration finishes and the timeline stops instead of looping again.
-
-Returns: this timeline
-
-### `Play()`
-
-Starts or restarts the sequence.
-
-### `Play(Window)`
-
-Starts or restarts the sequence. Retained for source compatibility; the window is ignored.
-
-### `Run(float64,System.Action)`
-
-Appends a timed action.
-
-- `durationMs`: step duration in milliseconds, including zero
-- `action`: action run at the start of the step
-
-Returns: this timeline
-
-### `Stop`
-
-Stops the sequence.
-
-### `Running`
-
-Gets whether the timeline is running.
+- `Timeline(Anim<double> clock)`
+- `IsRunning`: whether the timeline is active.
+- `Run(double durationMs, Action action) -> Timeline` and `Run(TimeSpan duration, Action action) -> Timeline`
+- `Hold(double durationMs) -> Timeline` and `Hold(TimeSpan duration) -> Timeline`
+- `Loop() -> Timeline`
+- `Play()` and `Stop()`

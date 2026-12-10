@@ -21,14 +21,28 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+      - name: Read SDK version
+        id: sdk
+        run: printf 'version=%s\n' "$(jq -er '.sdk.version' global.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/goo-dotnet
+          DOTNET_MULTILEVEL_LOOKUP: 0
         with:
-          global-json-file: global.json
+          dotnet-version: |
+            10.0.404
+            ${{ steps.sdk.outputs.version }}
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('global.json', 'Directory.Build.props', 'Directory.Packages.props', 'NuGet.Config', '**/*.gsproj', '**/*.csproj', '**/*.fsproj', '**/*.vbproj') }}
+          restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Read package version
         id: version
         run: |
@@ -37,7 +51,133 @@ jobs:
             test "$GITHUB_REF_NAME" = "v$version"
           fi
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-      - run: bash scripts/verify.sh
+      - name: Restore
+        run: dotnet restore Goo.Animations.slnx
+      - name: Check G# formatting
+        run: |
+          gsharp_sdk="$(jq -er '."msbuild-sdks"."Gsharp.NET.Sdk"' global.json)"
+          dotnet "$HOME/.nuget/packages/gsharp.net.sdk/$gsharp_sdk/tools/formatter/gsfmt.dll" --check src samples tests
+      - name: Build
+        run: dotnet build Goo.Animations.slnx -c Release --no-restore
+      - name: Test
+        run: dotnet test Goo.Animations.slnx -c Release --no-build
+      - name: Pack and verify package
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          dotnet pack src/Goo.Animations/Goo.Animations.gsproj -c Release --no-build --no-restore -o artifacts/packages
+          (cd artifacts/packages && sha256sum "Goo.Animations.$version.nupkg" > SHA256SUMS)
+          python3 - "$version" <<'PY'
+          import sys, zipfile
+          version = sys.argv[1]
+          path = f"artifacts/packages/Goo.Animations.{version}.nupkg"
+          with zipfile.ZipFile(path) as zf:
+              names = set(zf.namelist())
+              required = {
+                  "lib/net10.0/Goo.Animations.dll",
+                  "lib/net10.0/Goo.Animations.xml",
+                  "lib/net11.0/Goo.Animations.dll",
+                  "lib/net11.0/Goo.Animations.xml",
+                  "README.md",
+                  "CHANGELOG.md",
+                  "LICENSE",
+              }
+              missing = sorted(required - names)
+              assert not missing, f"Missing entries in {path}: {missing}"
+              print(f"Verified package entries in {path}")
+          PY
+      - name: Verify clean package consumer
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          gsharp_sdk="$(jq -er '."msbuild-sdks"."Gsharp.NET.Sdk"' global.json)"
+          work="$RUNNER_TEMP/pkg-consumer"
+          rm -rf "$work"
+          mkdir -p "$work/cs" "$work/gs"
+          cat > "$work/NuGet.Config" <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="local" value="$GITHUB_WORKSPACE/artifacts/packages" />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          EOF
+          cat > "$work/global.json" <<EOF
+          {
+            "sdk": {
+              "version": "${{ steps.sdk.outputs.version }}",
+              "rollForward": "major",
+              "allowPrerelease": false
+            },
+            "msbuild-sdks": {
+              "Gsharp.NET.Sdk": "$gsharp_sdk"
+            }
+          }
+          EOF
+          cat > "$work/cs/ConsumerCs.csproj" <<EOF
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Library</OutputType>
+              <TargetFramework>net10.0</TargetFramework>
+              <Nullable>enable</Nullable>
+              <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="Goo.Animations" Version="$version" />
+            </ItemGroup>
+          </Project>
+          EOF
+          cat > "$work/cs/Smoke.cs" <<'EOF'
+          using System;
+          using Goo;
+          using Goo.Animations;
+
+          public sealed class SmokeCell : Cell
+          {
+              private readonly Anim<double> progress;
+              private readonly Timeline timeline;
+
+              public SmokeCell()
+              {
+                  progress = Animate(0.0);
+                  timeline = new Timeline(Animate(0.0));
+                  timeline.Run(TimeSpan.FromMilliseconds(200), () => progress.To(1.0, Cubic.Tween(200)));
+              }
+
+              protected override Blob Build() => new Container { Opacity = progress.Value };
+          }
+          EOF
+          cat > "$work/gs/ConsumerGs.gsproj" <<EOF
+          <Project Sdk="Gsharp.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Library</OutputType>
+              <TargetFramework>net10.0</TargetFramework>
+              <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="Goo.Animations" Version="$version" />
+            </ItemGroup>
+          </Project>
+          EOF
+          cat > "$work/gs/Smoke.gs" <<'EOF'
+          package ConsumerGs
+
+          import Goo
+          import Goo.Animations
+
+          public class SmokeCell : Cell {
+              private let progress Anim[float64]
+
+              init() {
+                  progress = Animate(0.0)
+                  progress.To(1.0, Spring.Critical())
+              }
+
+              protected override func Build() Blob -> Container{Opacity: progress.Value}
+          }
+          EOF
+          dotnet build "$work/cs/ConsumerCs.csproj" -c Release
+          dotnet build "$work/gs/ConsumerGs.gsproj" -c Release
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: Goo.Animations
@@ -60,9 +200,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+      - name: Read SDK version
+        id: sdk
+        run: printf 'version=%s\n' "$(jq -er '.sdk.version' global.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/goo-dotnet
+          DOTNET_MULTILEVEL_LOOKUP: 0
         with:
-          global-json-file: global.json
+          dotnet-version: |
+            10.0.404
+            ${{ steps.sdk.outputs.version }}
       - name: Validate release tag
         run: |
           test "$GITHUB_REF_NAME" = "v$ANIMATIONS_VERSION"
@@ -88,18 +236,16 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
-          for package in Goo.Animations; do
-            dotnet nuget push "artifacts/packages/$package.$ANIMATIONS_VERSION.nupkg" \
-              --api-key "$NUGET_API_KEY" \
-              --source https://api.nuget.org/v3/index.json \
-              --no-symbols \
-              --skip-duplicate
-            dotnet nuget push "artifacts/packages/$package.$ANIMATIONS_VERSION.nupkg" \
-              --api-key "${{ github.token }}" \
-              --source https://nuget.pkg.github.com/obselate/index.json \
-              --no-symbols \
-              --skip-duplicate
-          done
+          dotnet nuget push "artifacts/packages/Goo.Animations.$ANIMATIONS_VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --no-symbols \
+            --skip-duplicate
+          dotnet nuget push "artifacts/packages/Goo.Animations.$ANIMATIONS_VERSION.nupkg" \
+            --api-key "${{ github.token }}" \
+            --source https://nuget.pkg.github.com/obselate/index.json \
+            --no-symbols \
+            --skip-duplicate
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -108,6 +254,10 @@ jobs:
           if [[ "$ANIMATIONS_VERSION" == *-* ]]; then
             flags+=(--prerelease)
           fi
+          awk -v ver="$ANIMATIONS_VERSION" '$0 ~ "^## " ver " " {flag=1; next} /^## / {if (flag) exit} flag' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if [[ ! -s "$RUNNER_TEMP/release-notes.md" ]]; then
+            cp CHANGELOG.md "$RUNNER_TEMP/release-notes.md"
+          fi
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" \
               "artifacts/packages/Goo.Animations.$ANIMATIONS_VERSION.nupkg" \
@@ -115,5 +265,5 @@ jobs:
               "${flags[@]}" \
               --verify-tag \
               --title "Goo Animations $ANIMATIONS_VERSION" \
-              --notes-file CHANGELOG.md
+              --notes-file "$RUNNER_TEMP/release-notes.md"
           fi

@@ -2,7 +2,7 @@ package Goo.Animations
 
 import Goo
 
-internal class KeyframeSimulation : Simulation {
+internal sealed class KeyframeSimulation : Simulation {
     private let start float64
     private let target float64
     private let duration float64
@@ -43,7 +43,7 @@ internal class KeyframeSimulation : Simulation {
         if elapsed < 0.0 {
             return start
         }
-        if Done(elapsed) {
+        if duration <= 0.0 || Done(elapsed) {
             return target
         }
 
@@ -53,7 +53,7 @@ internal class KeyframeSimulation : Simulation {
     }
 
     public override func Velocity(elapsed float64) float64 {
-        if elapsed < 0.0 || Done(elapsed) {
+        if duration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
             return 0.0
         }
 

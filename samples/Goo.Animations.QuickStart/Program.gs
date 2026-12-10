@@ -5,9 +5,20 @@ import Goo.Animations
 
 class TweenPreview : Cell {
     private let offset Anim[float64]
+    private let pulse Anim[float64]
+    private let timeline Timeline
 
     init() {
         offset = Animate(0.0)
+        pulse = Animate(0.4)
+        timeline = Timeline(Animate(0.0))
+        timeline.Run(350.0, () -> offset.To(220.0, Spring.Damped(12.0, 0.6)))
+        timeline.Hold(250.0)
+        timeline.Run(350.0, () -> offset.To(0.0, Spring.Critical()))
+    }
+
+    protected override func Mounted() {
+        pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900.0)))
     }
 
     private func toggle() {
@@ -16,40 +27,60 @@ class TweenPreview : Cell {
         } else {
             0.0
         }
-
         offset.To(target, Spring.Damped(10.0, 0.5, 0.1, 1.0))
     }
 
-    override func Build() Blob -> Container{
-        Width: Percent(100),
-        Height: Percent(100),
+    protected override func Build() Blob -> Column{
+        Width: Length.Percent(100),
+        Height: Length.Percent(100),
         Padding: 24,
         Gap: 16,
         AlignItems: AlignItems.Center,
         JustifyContent: JustifyContent.Center,
         BackgroundColor: Color.Rgb(20, 24, 33),
-        Text{Content: "Goo Motion", FontSize: 24, Color: Color.White,},
+        Row{
+            Gap: 10,
+            AlignItems: AlignItems.Center,
+            Container{
+                Width: 10,
+                Height: 10,
+                BorderRadius: 5,
+                BackgroundColor: Color.Rgb(52, 211, 153),
+                Opacity: pulse.Value,
+            },
+            Text{Content: "Goo Animations", FontSize: 24, Color: Color.White},
+        },
         Container{
             Width: 300,
             Height: 72,
             Padding: 12,
             BorderRadius: 12,
-            BackgroundColor: Color.Rgb(36, 43, 48),
+            BackgroundColor: Color.Rgb(36, 43, 56),
             Overflow: Overflow.Hidden,
             Container{
                 Width: 48,
                 Height: 48,
                 BorderRadius: 24,
                 BackgroundColor: Color.Rgb(74, 125, 255),
-                Transform: PanelTransform{TranslateX: offset.Value},
+                Transform: Transform{TranslateX: offset.Value},
             },
         },
-        Button{
-            Padding: 12,
-            BorderRadius: 8,
-            BackgroundColor: Color.Rgb(74, 125, 255),
-            OnClick: () -> toggle(),
-            Text{Content: "Move", Color: Color.White},
+        Row{
+            Gap: 12,
+            Button{
+                Padding: 10,
+                BorderRadius: 8,
+                BackgroundColor: Color.Rgb(74, 125, 255),
+                OnClick: () -> toggle(),
+                Text{Content: "Move", Color: Color.White},
+            },
+            Button{
+                Padding: 10,
+                BorderRadius: 8,
+                BackgroundColor: Color.Rgb(44, 52, 68),
+                OnClick: () -> timeline.Play(),
+                Text{Content: "Run timeline", Color: Color.White},
+            },
         },
         Cell.Mount[EntryPreview](),
     }
@@ -59,7 +90,7 @@ class EntryPreview : Cell {
     private let progress Anim[float64]
 
     init() {
-        progress = Animate(0.0)
+        progress = Animate(1.0)
     }
 
     private func toggle() {
@@ -68,11 +99,10 @@ class EntryPreview : Cell {
         } else {
             0.0
         }
-
         progress.To(target, Cubic.Tween(220.0))
     }
 
-    override func Build() Blob -> Container{
+    protected override func Build() Blob -> Column{
         Gap: 12,
         AlignItems: AlignItems.Center,
         Container{
@@ -82,11 +112,11 @@ class EntryPreview : Cell {
             BorderRadius: 12,
             BackgroundColor: Color.Rgb(44, 52, 68),
             Opacity: progress.Value,
-            Transform: PanelTransform{TranslateY: (1.0 - progress.Value) * 16.0},
-            Text{Content: "Entry Presentation", Color: Color.White,},
+            Transform: Transform{TranslateY: (1.0 - progress.Value) * 16.0},
+            Text{Content: "Entry Presentation", Color: Color.White},
         },
         Button{
-            Padding: 12,
+            Padding: 10,
             BorderRadius: 8,
             BackgroundColor: Color.Rgb(74, 125, 255),
             OnClick: () -> toggle(),
@@ -96,6 +126,6 @@ class EntryPreview : Cell {
 }
 
 func Main() {
-    Window.ConfigureApplication("Goo Animations", "0.1.0", "dev.obselate.gooanimations")
-    Window{Title: "Goo Animations", Width: 420, Height: 460, Root: TweenPreview{},}.Run()
+    Application.Configure("Goo Animations", "0.5.0", "dev.obselate.gooanimations")
+    Application.Run(Window{Title: "Goo Animations", Size: LayoutSize(420, 460), Root: TweenPreview{}})
 }

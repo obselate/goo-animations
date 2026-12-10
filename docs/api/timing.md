@@ -1,29 +1,12 @@
 # Timing API
 
-Generated from `Goo.Animations.xml`. Source declarations supply type ownership and XML-emitter omissions.
-
 ## `Delay`
 
-Source:
+Source: [`Delay.gs`](../../src/Goo.Animations/Timing/Delay.gs)
 
-- [`Delay.gs`](../../src/Goo.Animations/Timing/Delay.gs)
+Static helpers that delay scalar simulation factories (delegating to `Goo.Motion.Delay` and preserving `Simulation.IsInfinite`) or `MotionSpec` values (preserving exact combined duration):
 
-Creates delayed simulation factories.
-
-### `By(float64,MotionSpec)`
-
-Delays an exact-duration motion specification.
-
-- `delayMs`: nonnegative delay in milliseconds
-- `spec`: exact-duration motion specification
-
-Returns: a delayed motion specification with the combined duration
-
-### `By(float64,System.Func{float64,float64,float64,Simulation})`
-
-Delays an existing scalar simulation factory.
-
-- `delayMs`: nonnegative delay in milliseconds
-- `factory`: simulation factory wrapped by the delay
-
-Returns: a delayed Goo scalar simulation factory
+- `By(double delayMs, Func<double, double, double, Simulation> factory)`
+- `By(TimeSpan delay, Func<double, double, double, Simulation> factory)`
+- `By(double delayMs, MotionSpec spec) -> MotionSpec`
+- `By(TimeSpan delay, MotionSpec spec) -> MotionSpec`

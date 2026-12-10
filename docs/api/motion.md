@@ -1,41 +1,18 @@
 # Motion API
 
-Generated from `Goo.Animations.xml`. Source declarations supply type ownership and XML-emitter omissions.
-
 ## `MotionSpec`
 
-Source:
+Source: [`MotionSpec.gs`](../../src/Goo.Animations/MotionSpec.gs)
 
-- [`MotionSpec.gs`](../../src/Goo.Animations/MotionSpec.gs)
+Describes a reusable scalar simulation with an exact duration. Converts implicitly to `Func<double, double, double, Simulation>` for C#, G#, and VB callers.
 
-Describes a reusable scalar simulation with an exact duration.
+- `MotionSpec(double durationMs, Func<double, double, double, Simulation> factory)`
+- `MotionSpec(TimeSpan duration, Func<double, double, double, Simulation> factory)`
+- `DurationMs`: exact duration in milliseconds.
+- `Duration`: exact duration as a `TimeSpan`.
+- `Factory`: underlying Goo scalar simulation factory.
+- `ApplyTo<T>(Anim<T> animation, T target)`: animates `animation` toward `target` using this specification.
 
-### `new(float64,System.Func{float64,float64,float64,Simulation})`
+## `Anim<T>.To<T>(T target, MotionSpec spec)`
 
-Creates an exact-duration motion specification.
-
-- `durationMs`: exact duration in milliseconds, including zero
-- `factory`: reusable scalar simulation factory
-
-### `DurationMs`
-
-Gets the exact duration in milliseconds.
-
-### `Factory`
-
-Gets the reusable scalar simulation factory.
-
-## `To<T>`
-
-Source:
-
-- [`MotionSpec.gs`](../../src/Goo.Animations/MotionSpec.gs)
-
-Animates toward a target with an exact-duration motion specification.
-
-### `To<T>(Anim{T},T,MotionSpec)`
-
-Animates toward a target with an exact-duration motion specification.
-
-- `target`: value to animate toward
-- `spec`: exact-duration motion specification
+Public extension method animating a Goo `Anim<T>` toward `target` using `spec.Factory`.
