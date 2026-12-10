@@ -2,7 +2,7 @@ package Goo.Animations
 
 import Goo
 
-internal class CubicSimulation : Simulation {
+internal sealed class CubicSimulation : Simulation {
     private let start float64
     private let target float64
     private let initialVelocity float64
@@ -19,7 +19,7 @@ internal class CubicSimulation : Simulation {
         if elapsed < 0.0 {
             return start
         }
-        if Done(elapsed) {
+        if duration <= 0.0 || Done(elapsed) {
             return target
         }
 
@@ -34,7 +34,7 @@ internal class CubicSimulation : Simulation {
     }
 
     public override func Velocity(elapsed float64) float64 {
-        if elapsed < 0.0 || Done(elapsed) {
+        if duration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
             return 0.0
         }
 

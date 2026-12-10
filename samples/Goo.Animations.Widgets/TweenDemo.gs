@@ -2,20 +2,19 @@ package Goo.Animations.Widgets
 
 import Goo
 import Goo.Animations
-import Goo.Widgets.Actions
-import Goo.Widgets.Feedback
+import Goo.Widgets
 
 class TweenDemo : Cell {
     private let motionProgress Anim[float64]
     private let cubicProgress Anim[float64]
 
     init() {
-        motionProgress = Animate(0.0)
-        cubicProgress = Animate(0.0)
+        motionProgress = Animate(0.25)
+        cubicProgress = Animate(0.25)
     }
 
     private func toggle() {
-        let target = if motionProgress.Target == 0.0 {
+        let target = if motionProgress.Target < 0.5 {
             1.0
         } else {
             0.0
@@ -25,27 +24,23 @@ class TweenDemo : Cell {
         cubicProgress.To(target, Cubic.Tween(600.0))
     }
 
-    override func Build() Blob -> Container{
-        Gap: 24,
+    protected override func Build() Blob -> Column{
+        Gap: 12,
         AlignItems: AlignItems.Center,
-        Text{Content: "Motion Tween", FontSize: 14},
+        Text{Content: "Motion Tween", FontSize: 14, Color: Color.White},
         ProgressBar{
             Value: motionProgress.Value,
-            Width: 360,
-            Height: 12,
-            FillColor: Color.Rgb(74, 125, 255),
-            TransitionMs: 0.0,
+            Tone: Tone.Info,
+            Style: Style{Width: 360, Height: 12},
             AccessibilityName: "Motion Tween Progress",
-        }.Build(),
-        Text{Content: "Cubic Tween", FontSize: 14},
+        },
+        Text{Content: "Cubic Tween", FontSize: 14, Color: Color.White},
         ProgressBar{
             Value: cubicProgress.Value,
-            Width: 320,
-            Height: 12,
-            FillColor: Color.Rgb(52, 211, 153),
-            TransitionMs: 0.0,
+            Tone: Tone.Success,
+            Style: Style{Width: 360, Height: 12},
             AccessibilityName: "Cubic Progress",
-        }.Build(),
-        ActionButton{Content: "Toggle progress", OnClick: () -> toggle(),}.Build(),
+        },
+        ActionButton{Content: "Toggle progress", Variant: ButtonVariant.Primary, OnClick: () -> toggle()},
     }
 }

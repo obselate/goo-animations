@@ -1,65 +1,67 @@
 # Goo Animations
 
-Reusable G# animation tools for [Goo Motion](https://github.com/obselate/goo/blob/main/docs/api/motion.md).
+Closed-form springs, keyframes, cubic velocity tweens, finite and infinite playback loops, stagger, and timelines for [Goo](https://github.com/obselate/goo) across .NET languages (`C#`, `F#`, `G#`, `Visual Basic`, `PowerShell`).
 
-Includes springs, exact-duration motion, delays, staggering, keyframes, finite
-playback, and timelines. Goo owns animated values, the clock, and rendering.
+Goo owns animated values, the clock, and rendering. Goo.Animations provides reusable simulation factories and coordination helpers on top of `Goo.Simulation` and `Goo.Anim<T>`.
 
 ## Install
 
-Requires Goo 0.9.0 or later, .NET 10, and `Gsharp.NET.Sdk/0.4.1150`.
+Requires Goo 0.33.1 or later and .NET 10 or .NET 11.
 
 ```sh
-dotnet add YourApp.gsproj package Goo.Animations --version 0.4.1
+dotnet add package Goo.Animations --version 0.5.0
 ```
 
 ## Use
+
+C#:
+
+```csharp
+using Goo;
+using Goo.Animations;
+
+offset.To(220, Spring.Damped(10, 0.5));
+opacity.To(1.0, Playback.PingPong(2, Cubic.Tween(TimeSpan.FromMilliseconds(300))));
+pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900)));
+
+Stagger.To([a, b, c], 1.0, Spring.Critical(), TimeSpan.FromMilliseconds(80));
+
+var timeline = new Timeline(Animate(0.0));
+timeline.Run(600, Reveal).Hold(400).Run(400, Settle).Loop().Play();
+```
+
+G#:
 
 ```gs
 import Goo
 import Goo.Animations
 
-offset.To(220.0, Spring.Damped(10.0, 0.5, 0.1, 1.0))
+offset.To(220.0, Spring.Damped(10.0, 0.5))
+opacity.To(1.0, Playback.PingPong(2, Cubic.Tween(300.0)))
+pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900.0)))
 
-let pulse = Playback.PingPong(2, Cubic.Tween(300.0))
-opacity.To(1.0, pulse)
+Stagger.To(items, 1.0, Spring.Critical(), 80.0)
 
-Stagger.To(items, 1.0, Spring.Critical(14.0, 0.001, 0.01), 120.0)
-
-let spring = Spring.Damped(11.0, 0.56, 0.001, 0.01)(0.0, 1.0, 0.0)
-let position = spring.Position(0.4)
-let velocity = spring.Velocity(0.4)
-let thirdStartMs = Stagger.OffsetMs(2, 120.0)
-
-let timeline = Timeline(this)
-timeline.Run(600.0, reveal)
-timeline.Run(400.0, settle)
-timeline.Hold(1000.0)
-timeline.Loop()
-timeline.Play()
+let timeline = Timeline(Animate(0.0))
+timeline.Run(600.0, reveal).Hold(400.0).Run(400.0, settle).Loop().Play()
 ```
 
-Durations, delays, and stagger offsets use milliseconds. Simulation elapsed time
-uses seconds. Keyframe `Time` remains normalized from zero to one.
+Authored durations, delays, and stagger offsets accept milliseconds or `TimeSpan`. `Simulation.Position(elapsed)` and `Velocity(elapsed)` use seconds. Keyframe `Time` is normalized from zero through one.
 
 Complete examples:
 
 - [Plain Goo](https://github.com/obselate/goo-animations/tree/main/samples/Goo.Animations.QuickStart)
 - [Goo.Widgets](https://github.com/obselate/goo-animations/tree/main/samples/Goo.Animations.Widgets)
 
-## Build
-
-Requires .NET SDK `10.0.401`. Dependencies are locked.
+## Build and test
 
 ```sh
-bash scripts/verify.sh
+dotnet build Goo.Animations.slnx -c Release
+dotnet test Goo.Animations.slnx -c Release --no-build
 ```
-
-Verification runs pinned strict G# lint, all three Release builds, package creation,
-package validation, packaged consumer motion lifecycle checks, and the repository diff check.
 
 ## Links
 
 - [API reference](https://github.com/obselate/goo-animations/tree/main/docs/api)
 - [Release process](https://github.com/obselate/goo-animations/blob/main/.github/RELEASING.md)
-- [Goo Motion API](https://github.com/obselate/goo/blob/main/docs/api/motion.md)
+- [Goo documentation](https://github.com/obselate/goo/blob/main/docs/README.md)

@@ -2,14 +2,13 @@ package Goo.Animations.Widgets
 
 import Goo
 import Goo.Animations
-import Goo.Widgets.Actions
-import Goo.Widgets.Feedback
+import Goo.Widgets
 
 class StaggerDemo : Cell {
     private let badgeProgress[]Anim[float64]
 
     init() {
-        badgeProgress = []Anim[float64]{Animate(0.0), Animate(0.0), Animate(0.0), Animate(0.0), Animate(0.0),}
+        badgeProgress = []Anim[float64]{Animate(0.0), Animate(0.0), Animate(0.0), Animate(0.0), Animate(0.0)}
     }
 
     private func toggleBadges() {
@@ -18,31 +17,26 @@ class StaggerDemo : Cell {
         } else {
             0.0
         }
-        let spring = Spring.Critical(14.0, 0.001, 0.01)
-        Stagger.To(badgeProgress, target, spring, 120.0)
+        Stagger.To(badgeProgress, target, Spring.Critical(14.0), 120.0)
     }
 
-    override func Build() Blob {
-        let badgeRow = Container{FlexDirection: FlexDirection.Row, Gap: 12, AlignItems: AlignItems.Center,}
-
+    protected override func Build() Blob {
+        let badges = Row{Gap: 12, AlignItems: AlignItems.Center}
         for index in 0 ... badgeProgress.Length {
             let value = badgeProgress[index].Value
-
-            badgeRow.Children.Add(
+            badges.Add(
                 Badge{
                     Content: (index + 1).ToString(),
-                    BackgroundColor: Color.Rgb(74, 125, 255),
-                    TransitionMs: 0.0,
-                    Transform: PanelTransform{Scale: 0.7 + value * 0.3},
-                }.Build()
+                    Tone: Tone.Info,
+                    Style: Style{Transform: Transform{Scale: 0.7 + value * 0.3}},
+                }
             )
         }
-
-        return Container{
-            Gap: 24,
+        return Column{
+            Gap: 12,
             AlignItems: AlignItems.Center,
-            badgeRow,
-            ActionButton{Content: "Stagger badges", OnClick: () -> toggleBadges(),}.Build(),
+            badges,
+            ActionButton{Content: "Stagger badges", OnClick: () -> toggleBadges()},
         }
     }
 }

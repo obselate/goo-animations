@@ -1,5 +1,15 @@
 <Solution>
-  <Project Path="src/Goo.Animations/Goo.Animations.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
-  <Project Path="samples/Goo.Animations.QuickStart/Goo.Animations.QuickStart.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
-  <Project Path="samples/Goo.Animations.Widgets/Goo.Animations.Widgets.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
+  <Folder Name="/src/">
+    <Project Path="src/Goo.Animations/Goo.Animations.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Goo.Animations.QuickStart/Goo.Animations.QuickStart.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
+    <Project Path="samples/Goo.Animations.Widgets/Goo.Animations.Widgets.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Goo.Animations.Tests/Goo.Animations.Tests.gsproj" Type="9A19103F-16F7-4668-BE54-9A1E7A4F7556" />
+    <Project Path="tests/Goo.Animations.Interop.Tests/Goo.Animations.Interop.Tests.csproj" />
+    <Project Path="tests/Goo.Animations.Interop.FSharp.Tests/Goo.Animations.Interop.FSharp.Tests.fsproj" />
+    <Project Path="tests/Goo.Animations.Interop.VB.Tests/Goo.Animations.Interop.VB.Tests.vbproj" />
+  </Folder>
 </Solution>
