@@ -4,7 +4,7 @@ import Goo
 import System
 import System.Collections.Generic
 
-internal data struct TimelineStep(DurationMs float64, Action Action?) { }
+internal data struct TimelineStep(Duration TimeSpan, Action Action?) { }
 
 /// Runs a sequence of timed actions on a cell-owned motion clock.
 public sealed class Timeline {
@@ -35,36 +35,25 @@ public sealed class Timeline {
     }
 
     /// Appends a timed action.
-    /// @param durationMs step duration in milliseconds, including zero
+    /// @param duration step duration, including zero
     /// @param action action run at the start of the step
     /// @returns this timeline
-    public func Run(durationMs float64, action Action) Timeline {
+    public func Run(duration TimeSpan, action Action) Timeline {
         if action == nil {
             throw ArgumentNullException("action")
         }
 
-        add(durationMs, action)
-        return this
-    }
-
-    /// Appends a timed action.
-    /// @param duration step duration, including zero
-    /// @param action action run at the start of the step
-    /// @returns this timeline
-    public func Run(duration TimeSpan, action Action) Timeline -> Run(duration.TotalMilliseconds, action)
-
-    /// Appends a timed pause.
-    /// @param durationMs pause duration in milliseconds, including zero
-    /// @returns this timeline
-    public func Hold(durationMs float64) Timeline {
-        add(durationMs, nil)
+        add(duration, action)
         return this
     }
 
     /// Appends a timed pause.
     /// @param duration pause duration, including zero
     /// @returns this timeline
-    public func Hold(duration TimeSpan) Timeline -> Hold(duration.TotalMilliseconds)
+    public func Hold(duration TimeSpan) Timeline {
+        add(duration, nil)
+        return this
+    }
 
     /// Repeats the sequence until stopped. Reduced or disabled motion finishes the current iteration, then stops.
     /// @returns this timeline
@@ -98,14 +87,14 @@ public sealed class Timeline {
         clock.Snap(0.0)
     }
 
-    private func add(durationMs float64, action Action?) {
+    private func add(duration TimeSpan, action Action?) {
         ensureAlive()
         ensureStopped()
-        if !Double.IsFinite(durationMs) || durationMs < 0.0 {
-            throw ArgumentOutOfRangeException("durationMs")
+        if duration < TimeSpan.Zero {
+            throw ArgumentOutOfRangeException("duration")
         }
 
-        steps.Add(TimelineStep{DurationMs: durationMs, Action: action})
+        steps.Add(TimelineStep{Duration: duration, Action: action})
     }
 
     private func ensureStopped() {
@@ -177,6 +166,6 @@ public sealed class Timeline {
         }
 
         clock.Snap(0.0)
-        clock.To(1.0, Motion.Tween(step.DurationMs, Easing.Linear))
+        clock.To(1.0, Motion.Tween(step.Duration, Easing.Linear))
     }
 }

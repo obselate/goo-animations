@@ -6,12 +6,12 @@ import System
 /// Creates exact-duration authored scalar animation factories.
 public shared class Keyframes {
     /// Creates a keyframe tween that intentionally ignores incoming velocity.
-    /// @param durationMs total duration in milliseconds, including zero
+    /// @param duration total duration, including zero
     /// @param frames ordered authored frames from time zero to one
     /// @returns a reusable exact-duration motion specification
-    public func Tween(durationMs float64, frames[]Keyframe) MotionSpec {
-        if !Double.IsFinite(durationMs) || durationMs < 0.0 {
-            throw ArgumentOutOfRangeException("durationMs")
+    public func Tween(duration TimeSpan, frames[]Keyframe) MotionSpec {
+        if duration < TimeSpan.Zero {
+            throw ArgumentOutOfRangeException("duration")
         }
         ArgumentNullException.ThrowIfNull(frames)
         if frames.Length < 2 {
@@ -32,7 +32,7 @@ public shared class Keyframes {
             if index > 0 && frame.Time <= copy[index - 1].Time {
                 throw ArgumentException("Keyframe times must be strictly increasing.", "frames")
             }
-            Motion.Tween(durationMs, frame.Easing)
+            Motion.Tween(duration, frame.Easing)
 
             copy[index] = frame
         }
@@ -47,25 +47,19 @@ public shared class Keyframes {
             throw ArgumentException("The final keyframe must describe the exact target.", "frames")
         }
 
-        let duration = durationMs / 1000.0
+        let seconds = duration.TotalSeconds
         return MotionSpec(
-            durationMs,
-            (start float64, target float64, velocity float64) -> KeyframeSimulation(start, target, duration, copy)
+            duration,
+            (start float64, target float64, velocity float64) -> KeyframeSimulation(start, target, seconds, copy)
         )
     }
 
-    /// Creates a keyframe tween that intentionally ignores incoming velocity.
-    /// @param duration total duration, including zero
-    /// @param frames ordered authored frames from time zero to one
-    /// @returns a reusable exact-duration motion specification
-    public func Tween(duration TimeSpan, frames[]Keyframe) MotionSpec -> Tween(duration.TotalMilliseconds, frames)
-
     /// Creates an offset animation whose target progress matches authored time.
-    /// @param durationMs total duration in milliseconds, including zero
+    /// @param duration total duration, including zero
     /// @param offsets ordered offsets from time zero to one
     /// @param easing easing used by every segment
     /// @returns a reusable exact-duration motion specification
-    public func Offsets(durationMs float64, offsets[]TimedOffset, easing Easing = Easing.Linear) MotionSpec {
+    public func Offsets(duration TimeSpan, offsets[]TimedOffset, easing Easing = Easing.Linear) MotionSpec {
         ArgumentNullException.ThrowIfNull(offsets)
 
         let frames = [offsets.Length]Keyframe
@@ -75,17 +69,6 @@ public shared class Keyframes {
             frames[index] = Keyframe{Time: offset.Time, Progress: offset.Time, Offset: offset.Offset, Easing: easing}
         }
 
-        return Tween(durationMs, frames)
+        return Tween(duration, frames)
     }
-
-    /// Creates an offset animation whose target progress matches authored time.
-    /// @param duration total duration, including zero
-    /// @param offsets ordered offsets from time zero to one
-    /// @param easing easing used by every segment
-    /// @returns a reusable exact-duration motion specification
-    public func Offsets(duration TimeSpan, offsets[]TimedOffset, easing Easing = Easing.Linear) MotionSpec -> Offsets(
-        duration.TotalMilliseconds,
-        offsets,
-        easing
-    )
 }

@@ -1,6 +1,7 @@
 package Goo.Animations
 
 import Goo
+import System
 
 internal sealed class CubicSimulation : Simulation {
     private let start float64
@@ -15,15 +16,16 @@ internal sealed class CubicSimulation : Simulation {
         this.duration = duration
     }
 
-    public override func Position(elapsed float64) float64 {
-        if elapsed < 0.0 {
+    public override func Position(elapsed TimeSpan) float64 {
+        let t = elapsed.TotalSeconds
+        if t < 0.0 {
             return start
         }
-        if duration <= 0.0 || Done(elapsed) {
+        if duration <= 0.0 || t >= duration {
             return target
         }
 
-        let u = elapsed / duration
+        let u = t / duration
         let uSquared = u * u
         let uCubed = uSquared * u
         let distance = target - start
@@ -33,12 +35,13 @@ internal sealed class CubicSimulation : Simulation {
         return start + distance * progress + initialVelocity * duration * velocityShape
     }
 
-    public override func Velocity(elapsed float64) float64 {
-        if duration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
+    public override func Velocity(elapsed TimeSpan) float64 {
+        let t = elapsed.TotalSeconds
+        if duration <= 0.0 || t < 0.0 || t >= duration {
             return 0.0
         }
 
-        let u = elapsed / duration
+        let u = t / duration
         let uSquared = u * u
         let distance = target - start
         let progressSlope = 6.0 * u - 6.0 * uSquared
@@ -47,5 +50,5 @@ internal sealed class CubicSimulation : Simulation {
         return distance * progressSlope / duration + initialVelocity * velocityShapeSlope
     }
 
-    public override func Done(elapsed float64) bool -> elapsed >= duration
+    public override func Done(elapsed TimeSpan) bool -> elapsed.TotalSeconds >= duration
 }

@@ -1,6 +1,7 @@
 package Goo.Animations
 
 import Goo
+import System
 
 internal sealed class KeyframeSimulation : Simulation {
     private let start float64
@@ -19,11 +20,10 @@ internal sealed class KeyframeSimulation : Simulation {
         for index in 0 ... simulations.Length {
             let first = frames[index]
             let second = frames[index + 1]
-            simulations[index] = Motion.Tween(duration * 1000.0 * (second.Time - first.Time), first.Easing)(
-                framePosition(first),
-                framePosition(second),
-                0.0
-            )
+            simulations[index] = Motion.Tween(
+                TimeSpan.FromSeconds(duration * (second.Time - first.Time)),
+                first.Easing
+            )(framePosition(first), framePosition(second), 0.0)
         }
     }
 
@@ -39,28 +39,32 @@ internal sealed class KeyframeSimulation : Simulation {
         return index
     }
 
-    public override func Position(elapsed float64) float64 {
-        if elapsed < 0.0 {
+    public override func Position(elapsed TimeSpan) float64 {
+        let t = elapsed.TotalSeconds
+        if t < 0.0 {
             return start
         }
-        if duration <= 0.0 || Done(elapsed) {
+        if duration <= 0.0 || t >= duration {
             return target
         }
 
-        let time = elapsed / duration
+        let time = t / duration
         let index = segmentIndex(time)
-        return simulations[index].Position(elapsed - duration * frames[index].Time)
+        let localTicks = int64(Math.Round((t - duration * frames[index].Time) * float64(TimeSpan.TicksPerSecond)))
+        return simulations[index].Position(TimeSpan.FromTicks(localTicks))
     }
 
-    public override func Velocity(elapsed float64) float64 {
-        if duration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
+    public override func Velocity(elapsed TimeSpan) float64 {
+        let t = elapsed.TotalSeconds
+        if duration <= 0.0 || t < 0.0 || t >= duration {
             return 0.0
         }
 
-        let time = elapsed / duration
+        let time = t / duration
         let index = segmentIndex(time)
-        return simulations[index].Velocity(elapsed - duration * frames[index].Time)
+        let localTicks = int64(Math.Round((t - duration * frames[index].Time) * float64(TimeSpan.TicksPerSecond)))
+        return simulations[index].Velocity(TimeSpan.FromTicks(localTicks))
     }
 
-    public override func Done(elapsed float64) bool -> elapsed >= duration
+    public override func Done(elapsed TimeSpan) bool -> elapsed.TotalSeconds >= duration
 }

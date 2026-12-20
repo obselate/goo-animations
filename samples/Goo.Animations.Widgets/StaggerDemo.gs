@@ -3,6 +3,7 @@ package Goo.Animations.Widgets
 import Goo
 import Goo.Animations
 import Goo.Widgets
+import System
 
 class StaggerDemo : Cell {
     private let badgeProgress[]Anim[float64]
@@ -17,7 +18,7 @@ class StaggerDemo : Cell {
         } else {
             0.0
         }
-        Stagger.To(badgeProgress, target, Spring.Critical(14.0), 120.0)
+        Stagger.To(badgeProgress, target, Spring.Critical(14.0), TimeSpan.FromMilliseconds(120.0))
     }
 
     protected override func Build() Blob {

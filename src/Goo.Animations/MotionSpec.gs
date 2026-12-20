@@ -6,51 +6,30 @@ import System
 /// Describes a reusable scalar simulation with an exact duration.
 public sealed class MotionSpec {
     private let factory(float64, float64, float64) -> Simulation
-    private let durationMs float64
+    private let duration TimeSpan
 
     /// Gets the reusable scalar simulation factory.
     public prop Factory(float64, float64, float64) -> Simulation {
         get -> factory
     }
 
-    /// Gets the exact duration in milliseconds.
-    public prop DurationMs float64 {
-        get -> durationMs
-    }
-
-    /// Gets the exact duration as a TimeSpan.
+    /// Gets the exact duration.
     public prop Duration TimeSpan {
-        get -> TimeSpan.FromMilliseconds(durationMs)
-    }
-
-    /// Creates an exact-duration motion specification.
-    /// @param durationMs exact duration in milliseconds, including zero
-    /// @param factory reusable scalar simulation factory
-    public init(durationMs float64, factory(float64, float64, float64) -> Simulation) {
-        if !Double.IsFinite(durationMs) || durationMs < 0.0 {
-            throw ArgumentOutOfRangeException("durationMs")
-        }
-        if factory == nil {
-            throw ArgumentNullException("factory")
-        }
-
-        this.durationMs = durationMs
-        this.factory = factory
+        get -> duration
     }
 
     /// Creates an exact-duration motion specification.
     /// @param duration exact duration, including zero
     /// @param factory reusable scalar simulation factory
     public init(duration TimeSpan, factory(float64, float64, float64) -> Simulation) {
-        let ms = duration.TotalMilliseconds
-        if !Double.IsFinite(ms) || ms < 0.0 {
+        if duration < TimeSpan.Zero {
             throw ArgumentOutOfRangeException("duration")
         }
         if factory == nil {
             throw ArgumentNullException("factory")
         }
 
-        this.durationMs = ms
+        this.duration = duration
         this.factory = factory
     }
 

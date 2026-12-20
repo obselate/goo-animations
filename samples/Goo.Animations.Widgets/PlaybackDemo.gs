@@ -3,6 +3,7 @@ package Goo.Animations.Widgets
 import Goo
 import Goo.Animations
 import Goo.Widgets
+import System
 
 class PlaybackDemo : Cell {
     private let repeatPulse Anim[float64]
@@ -16,12 +17,12 @@ class PlaybackDemo : Cell {
         repeat = Playback.Repeat(
             2,
             Keyframes.Offsets(
-                300.0,
+                TimeSpan.FromMilliseconds(300.0),
                 []TimedOffset{TimedOffset(0.0, 0.0), TimedOffset(0.5, 0.18), TimedOffset(1.0, 0.0),},
                 Easing.EaseInOut
             )
         )
-        pingPong = Playback.PingPong(1, Cubic.Tween(250.0))
+        pingPong = Playback.PingPong(1, Cubic.Tween(TimeSpan.FromMilliseconds(250.0)))
     }
 
     private func repeatBadge() {

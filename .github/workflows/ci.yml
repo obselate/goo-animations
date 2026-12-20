@@ -141,7 +141,7 @@ jobs:
               {
                   progress = Animate(0.0);
                   timeline = new Timeline(Animate(0.0));
-                  timeline.Run(TimeSpan.FromMilliseconds(200), () => progress.To(1.0, Cubic.Tween(200)));
+                  timeline.Run(TimeSpan.FromMilliseconds(200), () => progress.To(1.0, Cubic.Tween(TimeSpan.FromMilliseconds(200))));
               }
 
               protected override Blob Build() => new Container { Opacity = progress.Value };

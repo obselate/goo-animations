@@ -3,6 +3,7 @@ package Goo.Animations.Widgets
 import Goo
 import Goo.Animations
 import Goo.Widgets
+import System
 
 class KeyframeDemo : Cell {
     private let shakeOffset Anim[float64]
@@ -11,7 +12,7 @@ class KeyframeDemo : Cell {
     init() {
         shakeOffset = Animate(0.0)
         shake = Keyframes.Offsets(
-            450.0,
+            TimeSpan.FromMilliseconds(450.0),
             []TimedOffset{
                 TimedOffset(0.0, 0.0),
                 TimedOffset(0.15, -12.0),

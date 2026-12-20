@@ -2,6 +2,7 @@ package Goo.Animations.QuickStart
 
 import Goo
 import Goo.Animations
+import System
 
 class TweenPreview : Cell {
     private let offset Anim[float64]
@@ -12,13 +13,13 @@ class TweenPreview : Cell {
         offset = Animate(0.0)
         pulse = Animate(0.4)
         timeline = Timeline(Animate(0.0))
-        timeline.Run(350.0, () -> offset.To(220.0, Spring.Damped(12.0, 0.6)))
-        timeline.Hold(250.0)
-        timeline.Run(350.0, () -> offset.To(0.0, Spring.Critical()))
+        timeline.Run(TimeSpan.FromMilliseconds(350.0), () -> offset.To(220.0, Spring.Damped(12.0, 0.6)))
+        timeline.Hold(TimeSpan.FromMilliseconds(250.0))
+        timeline.Run(TimeSpan.FromMilliseconds(350.0), () -> offset.To(0.0, Spring.Critical()))
     }
 
     protected override func Mounted() {
-        pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900.0)))
+        pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(TimeSpan.FromMilliseconds(900.0))))
     }
 
     private func toggle() {
@@ -46,7 +47,7 @@ class TweenPreview : Cell {
                 Height: 10,
                 BorderRadius: 5,
                 BackgroundColor: Color.Rgb(52, 211, 153),
-                Opacity: pulse.Value,
+                Animated: AnimatedStyle{Opacity: pulse},
             },
             Text{Content: "Goo Animations", FontSize: 24, Color: Color.White},
         },
@@ -99,7 +100,7 @@ class EntryPreview : Cell {
         } else {
             0.0
         }
-        progress.To(target, Cubic.Tween(220.0))
+        progress.To(target, Cubic.Tween(TimeSpan.FromMilliseconds(220.0)))
     }
 
     protected override func Build() Blob -> Column{

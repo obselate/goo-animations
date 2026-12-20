@@ -6,8 +6,8 @@ import System
 internal sealed class PlaybackSimulation : Simulation {
     private let start float64
     private let target float64
-    private let cycleDuration float64
-    private let totalDuration float64
+    private let cycleDuration TimeSpan
+    private let totalDuration TimeSpan
     private let legs int32
     private let pingPong bool
     private let simulation Simulation
@@ -15,8 +15,8 @@ internal sealed class PlaybackSimulation : Simulation {
     internal init(
         start float64,
         target float64,
-        cycleDuration float64,
-        totalDuration float64,
+        cycleDuration TimeSpan,
+        totalDuration TimeSpan,
         legs int32,
         pingPong bool,
         simulation Simulation
@@ -34,25 +34,26 @@ internal sealed class PlaybackSimulation : Simulation {
         this.simulation = simulation
     }
 
-    private func legIndex(elapsed float64) int32 {
-        let index = int32(Math.Floor(elapsed / cycleDuration))
+    private func legIndex(elapsed TimeSpan) int32 {
+        let index = elapsed.Ticks / cycleDuration.Ticks
 
-        return if index >= legs {
+        return if index >= int64(legs) {
             legs - 1
         } else {
-            index
+            int32(index)
         }
     }
 
-    private func legElapsed(elapsed float64, index int32) float64 -> elapsed - float64(index) * cycleDuration
+    private func legElapsed(elapsed TimeSpan, index int32) TimeSpan ->
+    TimeSpan.FromTicks(elapsed.Ticks - int64(index) * cycleDuration.Ticks)
 
     private func reversing(index int32) bool -> pingPong && index % 2 == 1
 
-    public override func Position(elapsed float64) float64 {
-        if elapsed < 0.0 {
+    public override func Position(elapsed TimeSpan) float64 {
+        if elapsed < TimeSpan.Zero {
             return start
         }
-        if cycleDuration <= 0.0 || Done(elapsed) {
+        if cycleDuration <= TimeSpan.Zero || elapsed >= totalDuration {
             return target
         }
 
@@ -66,8 +67,8 @@ internal sealed class PlaybackSimulation : Simulation {
         return simulation.Position(localElapsed)
     }
 
-    public override func Velocity(elapsed float64) float64 {
-        if cycleDuration <= 0.0 || elapsed < 0.0 || Done(elapsed) {
+    public override func Velocity(elapsed TimeSpan) float64 {
+        if cycleDuration <= TimeSpan.Zero || elapsed < TimeSpan.Zero || elapsed >= totalDuration {
             return 0.0
         }
 
@@ -81,16 +82,16 @@ internal sealed class PlaybackSimulation : Simulation {
         return simulation.Velocity(localElapsed)
     }
 
-    public override func Done(elapsed float64) bool -> elapsed >= totalDuration
+    public override func Done(elapsed TimeSpan) bool -> elapsed >= totalDuration
 }
 
 internal sealed class InfinitePlaybackSimulation : Simulation {
     private let start float64
-    private let cycleDuration float64
+    private let cycleDuration TimeSpan
     private let pingPong bool
     private let simulation Simulation
 
-    internal init(start float64, cycleDuration float64, pingPong bool, simulation Simulation) {
+    internal init(start float64, cycleDuration TimeSpan, pingPong bool, simulation Simulation) {
         if simulation == nil {
             throw InvalidOperationException("motion specification returned nil")
         }
@@ -105,41 +106,43 @@ internal sealed class InfinitePlaybackSimulation : Simulation {
         get -> true
     }
 
-    public override func Position(elapsed float64) float64 {
-        if elapsed < 0.0 {
+    public override func Position(elapsed TimeSpan) float64 {
+        if elapsed < TimeSpan.Zero {
             return start
         }
 
+        let cycleTicks = cycleDuration.Ticks
         if !pingPong {
-            return simulation.Position(elapsed % cycleDuration)
+            return simulation.Position(TimeSpan.FromTicks(elapsed.Ticks % cycleTicks))
         }
 
-        let period = cycleDuration * 2.0
-        let phase = elapsed % period
-        if phase >= cycleDuration {
-            return simulation.Position(period - phase)
+        let periodTicks = cycleTicks * 2L
+        let phaseTicks = elapsed.Ticks % periodTicks
+        if phaseTicks >= cycleTicks {
+            return simulation.Position(TimeSpan.FromTicks(periodTicks - phaseTicks))
         }
 
-        return simulation.Position(phase)
+        return simulation.Position(TimeSpan.FromTicks(phaseTicks))
     }
 
-    public override func Velocity(elapsed float64) float64 {
-        if elapsed < 0.0 {
+    public override func Velocity(elapsed TimeSpan) float64 {
+        if elapsed < TimeSpan.Zero {
             return 0.0
         }
 
+        let cycleTicks = cycleDuration.Ticks
         if !pingPong {
-            return simulation.Velocity(elapsed % cycleDuration)
+            return simulation.Velocity(TimeSpan.FromTicks(elapsed.Ticks % cycleTicks))
         }
 
-        let period = cycleDuration * 2.0
-        let phase = elapsed % period
-        if phase >= cycleDuration {
-            return -simulation.Velocity(period - phase)
+        let periodTicks = cycleTicks * 2L
+        let phaseTicks = elapsed.Ticks % periodTicks
+        if phaseTicks >= cycleTicks {
+            return -simulation.Velocity(TimeSpan.FromTicks(periodTicks - phaseTicks))
         }
 
-        return simulation.Velocity(phase)
+        return simulation.Velocity(TimeSpan.FromTicks(phaseTicks))
     }
 
-    public override func Done(elapsed float64) bool -> false
+    public override func Done(elapsed TimeSpan) bool -> false
 }
