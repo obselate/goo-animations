@@ -22,7 +22,5 @@ Source: [`Keyframes.gs`](../../src/Goo.Animations/Keyframes/Keyframes.gs)
 
 Static factory for exact-duration authored scalar animations:
 
-- `Tween(double durationMs, Keyframe[] frames) -> MotionSpec`
 - `Tween(TimeSpan duration, Keyframe[] frames) -> MotionSpec`
-- `Offsets(double durationMs, TimedOffset[] offsets, Easing easing = Easing.Linear) -> MotionSpec`
 - `Offsets(TimeSpan duration, TimedOffset[] offsets, Easing easing = Easing.Linear) -> MotionSpec`
