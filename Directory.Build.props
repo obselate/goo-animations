@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <GooAnimationsVersion>0.5.0</GooAnimationsVersion>
+    <GooAnimationsVersion>0.6.0</GooAnimationsVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <IsPackable>false</IsPackable>

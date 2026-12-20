@@ -6,10 +6,10 @@ Goo owns animated values, the clock, and rendering. Goo.Animations provides reus
 
 ## Install
 
-Requires Goo 0.33.1 or later and .NET 10 or .NET 11.
+Requires Goo 0.34.0 or later and .NET 10 or .NET 11.
 
 ```sh
-dotnet add package Goo.Animations --version 0.5.0
+dotnet add package Goo.Animations --version 0.6.0
 ```
 
 ## Use
@@ -17,17 +17,23 @@ dotnet add package Goo.Animations --version 0.5.0
 C#:
 
 ```csharp
+using System;
 using Goo;
 using Goo.Animations;
 
 offset.To(220, Spring.Damped(10, 0.5));
 opacity.To(1.0, Playback.PingPong(2, Cubic.Tween(TimeSpan.FromMilliseconds(300))));
-pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900)));
+pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(TimeSpan.FromMilliseconds(900))));
 
 Stagger.To([a, b, c], 1.0, Spring.Critical(), TimeSpan.FromMilliseconds(80));
 
 var timeline = new Timeline(Animate(0.0));
-timeline.Run(600, Reveal).Hold(400).Run(400, Settle).Loop().Play();
+timeline
+    .Run(TimeSpan.FromMilliseconds(600), Reveal)
+    .Hold(TimeSpan.FromMilliseconds(400))
+    .Run(TimeSpan.FromMilliseconds(400), Settle)
+    .Loop()
+    .Play();
 ```
 
 G#:
@@ -35,18 +41,24 @@ G#:
 ```gs
 import Goo
 import Goo.Animations
+import System
 
 offset.To(220.0, Spring.Damped(10.0, 0.5))
-opacity.To(1.0, Playback.PingPong(2, Cubic.Tween(300.0)))
-pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(900.0)))
+opacity.To(1.0, Playback.PingPong(2, Cubic.Tween(TimeSpan.FromMilliseconds(300.0))))
+pulse.To(1.0, Playback.LoopPingPong(Cubic.Tween(TimeSpan.FromMilliseconds(900.0))))
 
-Stagger.To(items, 1.0, Spring.Critical(), 80.0)
+Stagger.To(items, 1.0, Spring.Critical(), TimeSpan.FromMilliseconds(80.0))
 
 let timeline = Timeline(Animate(0.0))
-timeline.Run(600.0, reveal).Hold(400.0).Run(400.0, settle).Loop().Play()
+timeline
+    .Run(TimeSpan.FromMilliseconds(600.0), reveal)
+    .Hold(TimeSpan.FromMilliseconds(400.0))
+    .Run(TimeSpan.FromMilliseconds(400.0), settle)
+    .Loop()
+    .Play()
 ```
 
-Authored durations, delays, and stagger offsets accept milliseconds or `TimeSpan`. `Simulation.Position(elapsed)` and `Velocity(elapsed)` use seconds. Keyframe `Time` is normalized from zero through one.
+Authored durations, delays, stagger offsets, and `Simulation` sampling (`Position(elapsed)`, `Velocity(elapsed)`, `Done(elapsed)`) use `TimeSpan`. Keyframe `Time` is normalized from zero through one.
 
 Complete examples:
 

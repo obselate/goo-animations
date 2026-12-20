@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-12-19
+
+- Target `Goo` 0.34.0 and `Gsharp.NET.Sdk` 0.6.85 with `.NET 11.0.100` (multi-targeting `net10.0` and `net11.0`).
+- Breaking: update `Simulation` overrides (`SpringSimulation`, `CubicSimulation`, `KeyframeSimulation`, `PlaybackSimulation`, `InfinitePlaybackSimulation`) to accept `TimeSpan` elapsed time using exact `TimeSpan.Ticks` playback math.
+- Breaking: standardize authored durations, delays, and stagger offsets on `TimeSpan` across `MotionSpec`, `Cubic`, `Keyframes`, `Delay`, `Stagger`, and `Timeline`, removing millisecond (`double` / `*Ms`) overloads and `MotionSpec.DurationMs`.
+- Update samples and interop test suites for `Goo` 0.34.0 and `Goo.Widgets` 0.25.0.
+
 ## 0.5.0 - 2026-12-10
 
 - Target `Goo` 0.33.1 and multi-target `net10.0` and `net11.0` with Central Package Management and `Gsharp.NET.Sdk` 0.6.23.
