@@ -6,18 +6,19 @@ import System
 /// Creates finite and infinite playback decorators for exact-duration simulations.
 public shared class Playback {
     private func play(spec MotionSpec, legs int32, alternate bool) MotionSpec {
-        let durationMs = spec.DurationMs * float64(legs)
-        if !Double.IsFinite(durationMs) {
+        let cycleTicks = spec.Duration.Ticks
+        if legs > 0 && cycleTicks > Int64.MaxValue / int64(legs) {
             throw ArgumentOutOfRangeException("spec")
         }
+        let totalDuration = TimeSpan.FromTicks(cycleTicks * int64(legs))
 
         return MotionSpec(
-            durationMs,
+            totalDuration,
             (start float64, target float64, velocity float64) -> PlaybackSimulation(
                 start,
                 target,
-                spec.DurationMs / 1000.0,
-                durationMs / 1000.0,
+                spec.Duration,
+                totalDuration,
                 legs,
                 alternate,
                 spec.Factory(start, target, velocity)
@@ -29,14 +30,13 @@ public shared class Playback {
         if spec == nil {
             throw ArgumentNullException("spec")
         }
-        if spec.DurationMs <= 0.0 {
+        if spec.Duration <= TimeSpan.Zero {
             throw ArgumentOutOfRangeException("spec", "An infinite loop requires a positive cycle duration.")
         }
 
-        let cycleDuration = spec.DurationMs / 1000.0
         return (start float64, target float64, velocity float64) -> InfinitePlaybackSimulation(
             start,
-            cycleDuration,
+            spec.Duration,
             alternate,
             spec.Factory(start, target, velocity)
         )

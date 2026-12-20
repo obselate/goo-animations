@@ -29,7 +29,7 @@ Public NotInheritable Class VisualBasicInteropTests
         Assert.Equal(3.0, cell.Value.Target)
 
         Dim list As New List(Of Anim(Of Double)) From {cell.Value}
-        Stagger.To(list, 6.0, Spring.Damped(12.0), 40.0)
+        Stagger.To(list, 6.0, Spring.Damped(12.0), TimeSpan.FromMilliseconds(40.0))
         Assert.Equal(6.0, cell.Value.Target)
 
         Dim loopFactory = Playback.Loop(spec)

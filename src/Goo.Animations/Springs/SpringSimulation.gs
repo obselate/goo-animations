@@ -150,50 +150,50 @@ internal class SpringSimulation : Simulation {
         return positionBound <= positionTolerance && velocityBound <= velocityTolerance
     }
 
-    public override func Position(elapsed float64) float64 {
+    public override func Position(elapsed TimeSpan) float64 {
         if Done(elapsed) {
             return target
         }
 
+        let t = elapsed.TotalSeconds
         let remaining = if underdamped {
-            underdampedDisplacement(elapsed)
+            underdampedDisplacement(t)
         } else if overdamped {
-            overdampedDisplacement(elapsed)
+            overdampedDisplacement(t)
         } else {
-            criticalDisplacement(elapsed)
+            criticalDisplacement(t)
         }
         return target + remaining
     }
 
-    public override func Velocity(elapsed float64) float64 {
+    public override func Velocity(elapsed TimeSpan) float64 {
         if Done(elapsed) {
             return 0.0
         }
 
+        let t = elapsed.TotalSeconds
         if underdamped {
-            return underdampedVelocity(elapsed)
+            return underdampedVelocity(t)
         }
         if overdamped {
-            return overdampedVelocity(elapsed)
+            return overdampedVelocity(t)
         }
-        return criticalVelocity(elapsed)
+        return criticalVelocity(t)
     }
 
-    public override func Done(elapsed float64) bool {
-        if Double.IsNaN(elapsed) || elapsed < 0.0 {
+    public override func Done(elapsed TimeSpan) bool {
+        let t = elapsed.TotalSeconds
+        if t < 0.0 {
             return false
-        }
-        if Double.IsPositiveInfinity(elapsed) {
-            return true
         }
 
         if underdamped {
-            return underdampedDone(elapsed)
+            return underdampedDone(t)
         }
         if overdamped {
-            return overdampedDone(elapsed)
+            return overdampedDone(t)
         }
 
-        return criticalDone(elapsed)
+        return criticalDone(t)
     }
 }

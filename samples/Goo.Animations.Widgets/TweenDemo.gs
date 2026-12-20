@@ -3,6 +3,7 @@ package Goo.Animations.Widgets
 import Goo
 import Goo.Animations
 import Goo.Widgets
+import System
 
 class TweenDemo : Cell {
     private let motionProgress Anim[float64]
@@ -20,8 +21,8 @@ class TweenDemo : Cell {
             0.0
         }
 
-        motionProgress.To(target, Motion.Tween(600.0, Easing.EaseInOut))
-        cubicProgress.To(target, Cubic.Tween(600.0))
+        motionProgress.To(target, Motion.Tween(TimeSpan.FromMilliseconds(600.0), Easing.EaseInOut))
+        cubicProgress.To(target, Cubic.Tween(TimeSpan.FromMilliseconds(600.0)))
     }
 
     protected override func Build() Blob -> Column{

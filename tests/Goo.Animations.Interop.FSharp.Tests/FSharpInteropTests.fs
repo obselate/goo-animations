@@ -18,13 +18,13 @@ type FSharpCell() =
 let ``F# consumes springs keyframes playback stagger and timeline`` () =
     let spec =
         Keyframes.Offsets(
-            200.0,
+            TimeSpan.FromMilliseconds(200.0),
             [| TimedOffset(0.0, 0.0); TimedOffset(0.5, 4.0); TimedOffset(1.0, 0.0) |],
             Easing.EaseInOut
         )
 
     let sim = spec.Factory.Invoke(0.0, 0.0, 0.0)
-    Assert.True(sim.Done(0.2))
+    Assert.True(sim.Done(TimeSpan.FromMilliseconds(200.0)))
 
     let loop = Playback.Loop(Cubic.Tween(TimeSpan.FromMilliseconds(150.0)))
     Assert.True(loop.Invoke(0.0, 1.0, 0.0).IsInfinite)
@@ -33,6 +33,6 @@ let ``F# consumes springs keyframes playback stagger and timeline`` () =
     spec.ApplyTo(cell.Value, 1.0)
     Assert.Equal(1.0, cell.Value.Target)
 
-    Stagger.To([| cell.Value |], 2.0, Spring.Critical(), 60.0)
+    Stagger.To([| cell.Value |], 2.0, Spring.Critical(), TimeSpan.FromMilliseconds(60.0))
     Assert.Equal(2.0, cell.Value.Target)
     Assert.False(cell.Timeline.IsRunning)
